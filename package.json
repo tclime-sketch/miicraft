@@ -1,5 +1,5 @@
 {
-  "name": "mii-creator",
+  "name": "miicraft",
   "module": "build.ts",
   "type": "module",
   "scripts": {

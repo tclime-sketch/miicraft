@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MiiCraft
+Comment=Create and edit Mii characters
+Exec=miicraft
+Icon=miicraft
+Terminal=false
+Categories=Graphics;3DGraphics;

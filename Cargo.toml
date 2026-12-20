@@ -1,0 +1,15 @@
+[package]
+name = "miicraft"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "miicraft"
+path = "desktop/main.rs"
+
+[dependencies]
+gtk = "0.19"
+wry = "0.58"
+mime_guess = "2"
+percent-encoding = "2"
+dirs = "6"
