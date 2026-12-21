@@ -8,13 +8,6 @@ let strings: Record<string, any> = {};
 export const langList = ["en_US"];
 
 async function setLanguage(lang: string, isFirst: boolean) {
-  if (isFirst) {
-    // call when page first opens?
-    // HACK: get value of language since it
-    // is always set and use as indicator
-    // if this is the user's first visit.
-    window.firstVisit = langValue === null; // bool
-  }
   // initialize the key to default
   if (isFirst && langValue === null) {
     await localforage.setItem("language", lang);

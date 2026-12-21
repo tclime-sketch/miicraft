@@ -30,7 +30,10 @@ export default {
     let modalBody = new Html("div").class("modal-body");
     modalContent.appendMany(modalHeader, modalBody);
 
-    const x = new Html("div").class("modal").append(modalContent);
+    const opener = document.activeElement as HTMLElement | null;
+    const x = new Html("div").class("modal").attr({
+      role: "dialog", "aria-modal": "true", "aria-label": title, tabindex: "-1",
+    }).append(modalContent);
 
     new Html("span").text(title).appendTo(modalHeader);
     if (content instanceof Html === false) {
@@ -61,12 +64,14 @@ export default {
           x.classOn("closing");
           setTimeout(() => {
             x.cleanup();
+            if (opener?.isConnected) opener.focus();
             if (typeof button.callback === "function") button.callback(e);
           }, 350);
         };
         AddButtonSounds(
           new Html("button")
             .class("close-button")
+            .attr({ "aria-label": `Close ${title}`, title: "Close (Esc)" })
             .appendTo(modalHeader)
             .on("click", closeButtonHandler),
           "hover",
@@ -83,6 +88,7 @@ export default {
           closingCallback();
           setTimeout(() => {
             x.cleanup();
+            if (opener?.isConnected) opener.focus();
             if (typeof button.callback === "function") button.callback(e);
           }, 350);
         })
@@ -102,43 +108,26 @@ export default {
 
     x.appendTo(parent);
 
-    let elementsArray: HTMLElement[];
-
-    // use RAF to assure all elements are painted
-    requestAnimationFrame(() => {
-      const focusableElements = x.elm.querySelectorAll(
-        'a[href], button, textarea, input[type="text"], input[type="checkbox"], input[type="radio"], select'
-      );
-      elementsArray = Array.prototype.slice.call(focusableElements);
-      elementsArray.forEach(
-        (el: { setAttribute: (arg0: string, arg1: string) => void }) => {
-          el.setAttribute("tabindex", "0");
+    const focusable = () => Array.from(x.elm.querySelectorAll<HTMLElement>(
+      'a[href], button, input, textarea, select, summary, [tabindex="0"]'
+    )).filter(el => !el.matches(":disabled, [tabindex='-1']") && el.checkVisibility());
+    x.elm.addEventListener("keydown", e => {
+      if ((e.target as HTMLElement).closest(".modal") !== x.elm) return;
+      if (e.key === "Escape") {
+        x.elm.querySelector<HTMLButtonElement>(".close-button")?.click();
+      } else if (e.key === "Tab") {
+        const controls = focusable();
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (!first || document.activeElement === (e.shiftKey ? first : last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first)?.focus();
         }
-      );
-
-      elementsArray[0].addEventListener(
-        "keydown",
-        (e: { key: string; shiftKey: any; preventDefault: () => void }) => {
-          if (e.key === "Tab" && e.shiftKey) {
-            e.preventDefault();
-            elementsArray[elementsArray.length - 1].focus();
-          }
-        }
-      );
-      elementsArray[elementsArray.length - 1].addEventListener(
-        "keydown",
-        (e: { key: string; shiftKey: any; preventDefault: () => void }) => {
-          if (e.key === "Tab" && !e.shiftKey) {
-            e.preventDefault();
-            elementsArray[0].focus();
-          }
-        }
-      );
+      }
     });
-
     requestAnimationFrame(() => {
-      (modalBody.elm.querySelector("input") as HTMLElement) &&
-        (modalBody.elm.querySelector("input") as HTMLElement).focus();
+      const controls = focusable();
+      (controls.find(el => el.matches("input")) ?? controls[0] ?? x.elm).focus();
     });
 
     return x;

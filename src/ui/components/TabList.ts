@@ -2,6 +2,7 @@ import Html from "@datkat21/html";
 import { AddButtonSounds } from "../../util/AddButtonSounds";
 
 export interface Tab {
+  label?: string;
   icon: string;
   select: (content: Html) => any | Promise<any>;
   update?: boolean;
@@ -23,16 +24,19 @@ export function TabList(tabs: Tab[], type: TabListType = TabListType.Square) {
     update: boolean = true
   ) {
     if (update !== false) {
-      tabList.qsa(".tab")!.forEach((tab) => tab?.classOff("active"));
-      tabElm.classOn("active");
+      tabList.qsa(".active")?.forEach((tab) => tab?.classOff("active").attr({ "aria-pressed": "false" }));
+      tabElm.classOn("active").attr({ "aria-pressed": "true" });
       tabContent.clear();
+      if (type === TabListType.Square && tabElm.elm.title) {
+        new Html("h2").class("editor-section-title").text(tabElm.elm.title).appendTo(tabContent);
+      }
     }
     tabSelect(tabContent);
   }
 
   for (const tab of tabs) {
     let tabElm = AddButtonSounds(
-      new Html("div")
+      new Html("button")
         .classOn("tab")
         .html(tab.icon)
         .on("click", async () => {
@@ -42,6 +46,8 @@ export function TabList(tabs: Tab[], type: TabListType = TabListType.Square) {
       "hover",
       "select_tab"
     );
+    if (tab.label) tabElm.attr({ title: tab.label, "aria-label": tab.label });
+    if (tab.update !== false) tabElm.attr({ "aria-pressed": "false" });
     switch (type) {
       case TabListType.Square:
         tabElm.classOn("tab-square");

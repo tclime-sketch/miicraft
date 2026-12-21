@@ -11,7 +11,6 @@ declare global {
   interface Window {
     buffer: Buf;
     editor: MiiEditor;
-    firstVisit: boolean;
     LazyLoad: ILazyLoadInstance;
     localforage: LocalForage;
     Mii: any;

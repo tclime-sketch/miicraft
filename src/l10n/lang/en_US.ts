@@ -47,19 +47,6 @@ export default {
     library: {
       title: "Mii Library",
       options: "Mii Options",
-      credits: {
-        title: "Credits",
-        view: "View Credits",
-        // general credits
-        datkat21: "Source code by datkat21",
-        ariankordi: "Mii Rendering API by ariankordi",
-        objecty: "Mii Maker Music by objecty",
-        // The localization author name credits are hardcoded into the app and use the language names specified at the top.
-        localization: "%lang% by %author%",
-        general: "General",
-        translators: "Translators",
-      },
-
       export: {
         // this title is reused for export/download and render options
         title: "Mii Export",

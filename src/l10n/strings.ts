@@ -44,19 +44,6 @@ export type Strings = {
     library: {
       title: string;
       options: string;
-      credits: {
-        title: string;
-        view: string;
-        // general credits
-        datkat21: string;
-        ariankordi: string;
-        objecty: string;
-        // The localization author name credits are hardcoded into the app and use the language names specified at the top.
-        localization: string;
-        general: string;
-        translators: string;
-      };
-
       export: {
         // this title is reused for export/download and render options
         title: string;

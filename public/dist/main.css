@@ -295,16 +295,11 @@
   box-shadow: 1px 0px 3px rgba(0, 0, 0, 0.15) !important;
   backdrop-filter: blur(5px) !important;
 }
+:root[data-theme=wiiu] .mii-library .craft-primary {
+  color: #242424;
+}
 :root[data-theme=wiiu] .mii-library .library-sidebar > h1 {
   text-shadow: 0px 5px rgba(0, 0, 0, 0.08) !important;
-}
-:root[data-theme=wiiu] .mii-library .library-sidebar .sidebar-credits span {
-  font-size: 1rem !important;
-  padding-top: 4px !important;
-  padding-bottom: 4px !important;
-  margin-bottom: 3px !important;
-  width: 100% !important;
-  border-bottom: 1.5px dashed var(--label) !important;
 }
 :root[data-theme=wiiu] .mii-library .library-list .library-list-mii {
   position: relative !important;
@@ -389,9 +384,34 @@ body[data-theme=default] > body {
   background-position: center;
   background-repeat: no-repeat;
 }
-@media (prefers-color-scheme: dark) {
+@supports not selector(::-webkit-scrollbar) {
   html,
   body {
+    scrollbar-color: var(--label) var(--container);
+    scrollbar-width: thin;
+  }
+}
+
+:root[data-theme=light],
+:root[data-theme=light] > body {
+  color-scheme: light;
+  background-color: white;
+  color: #242323;
+  --text: #242323;
+  --label: #605853;
+  --root: #fff;
+  --container: #f5f3f1;
+  --container-solid: #f5f3f1;
+  --sub-container: #faf8f6;
+  --stroke: #dfd9d4;
+  --selection-color: #914329;
+  --focus: #f3e8df;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme=default],
+  :root[data-theme=default] > body {
+    background-color: black;
     color: white;
     --eye-color: #6c7070;
     --selection-color: rgb(0, 145, 255);
@@ -427,12 +447,80 @@ body[data-theme=default] > body {
     --icon-lip-color-bottom: #be4e26;
   }
 }
-@supports not selector(::-webkit-scrollbar) {
-  html,
-  body {
-    scrollbar-color: var(--label) var(--container);
-    scrollbar-width: thin;
-  }
+:root[data-theme=dark],
+:root[data-theme=dark] > body {
+  color-scheme: dark;
+  background-color: black;
+  color: white;
+  --eye-color: #6c7070;
+  --selection-color: rgb(0, 145, 255);
+  --primary-color: rgb(23, 96, 118);
+  --error-color: rgb(255, 96, 87);
+  --gold-color: rgb(255, 191, 0);
+  --root: #000000ee;
+  --text: #ffffff;
+  --label: #cccccc;
+  --stroke: #484848;
+  --stroke-dim: #333333;
+  --stroke-rgb: 102, 102, 102;
+  --container: #2a2d2f77;
+  --container-solid: #2a2d2f;
+  --sub-container: #1d1f2077;
+  --hover: #2d3336;
+  --hover-transparent: #2d333677;
+  --focus: #2e363aee;
+  --icon-face-fill: #000000;
+  --icon-face-stroke: #ffffff;
+  --icon-face-detail: #ffffff;
+  --icon-face-makeup: #ffbaba;
+  --icon-face-wrinkles: #996d54;
+  --icon-head-fill: #333333;
+  --icon-head-stroke: #474747;
+  --icon-hair-fill: currentColor;
+  --icon-eyebrow-fill: currentColor;
+  --icon-facial-hair-fill: currentColor;
+  --icon-mouth-tooth: #000000;
+  --icon-glasses-fill: #ffffff;
+  --icon-glasses-shade: #606060;
+  --icon-lip-color-top: #712a04;
+  --icon-lip-color-bottom: #be4e26;
+}
+
+:root[data-theme=light] button.selected-setting {
+  color: white;
+}
+
+.modal.settings-dialog .modal-content {
+  width: min(38rem, 100vw - 2rem);
+  max-height: min(44rem, 100vh - 2rem);
+}
+.modal.settings-dialog .modal-content .modal-body {
+  align-items: stretch !important;
+}
+.modal.settings-dialog .modal-content details {
+  text-align: start;
+  border: 1px solid var(--stroke);
+  border-radius: 0.75rem;
+  background: var(--root);
+}
+.modal.settings-dialog .modal-content details summary {
+  cursor: pointer;
+  padding: 0.8rem 1rem;
+  font-weight: bold;
+}
+.modal.settings-dialog .modal-content details summary:focus-visible {
+  outline: 2px solid var(--selection-color);
+  outline-offset: -3px;
+}
+.modal.settings-dialog .modal-content details .col {
+  padding: 1rem;
+  border-top: 1px solid var(--stroke);
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.modal.settings-dialog .modal-content details small {
+  margin: 0;
+  line-height: 1.45;
 }
 
 .modal-body small {
@@ -806,10 +894,16 @@ select[type=checkbox]:checked {
 }
 
 .input-group {
-  display: flex;
-  gap: 1rem;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
+  gap: 0.4rem;
+  max-width: 24rem;
+}
+.input-group input {
+  min-width: 0;
+}
+.input-group input.invalid + small {
+  color: var(--text);
+  font-weight: bold;
 }
 .input-group label {
   font-size: 1.2rem;
@@ -983,6 +1077,12 @@ select[type=checkbox]:checked {
   gap: 8px;
 }
 .tab-list .tab {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -990,6 +1090,14 @@ select[type=checkbox]:checked {
   cursor: pointer;
   overflow: visible;
   position: relative;
+}
+.tab-list .tab.tab-save {
+  padding-inline: 0.75rem;
+  background: var(--container-solid);
+}
+.tab-list .tab:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
 }
 .tab-list .tab:hover {
   background-color: var(--hover);
@@ -1028,6 +1136,14 @@ select[type=checkbox]:checked {
   background-color: var(--sub-container);
   display: flex;
   flex-direction: column;
+}
+.tab-content .editor-section-title {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.65rem 1rem;
+  font-size: 1.1rem;
+  border-bottom: 1px solid var(--stroke);
+  background: var(--container-solid);
 }
 .tab-content .tab-content {
   background-color: unset !important;
@@ -1162,8 +1278,8 @@ select[type=checkbox]:checked {
 .mii-library {
   animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   display: grid;
-  grid-template-areas: "sidebar miiList" "sidebar miiList";
-  grid-template-columns: auto 1fr;
+  grid-template-areas: "sidebar miiList";
+  grid-template-columns: clamp(13rem, 24vw, 18rem) minmax(0, 1fr);
   position: fixed;
   top: 0;
   left: 0;
@@ -1174,39 +1290,95 @@ select[type=checkbox]:checked {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  padding: 2rem;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  overflow: auto;
+  border-inline-end: 1px solid var(--stroke);
   background: var(--sub-container);
   grid-area: sidebar;
+}
+.mii-library .library-sidebar h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1.65rem;
+  margin: 0 0 1.5rem;
 }
 .mii-library .library-sidebar .sidebar-buttons {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
-.mii-library .library-sidebar .sidebar-credits {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  justify-content: center;
-  align-items: flex-start;
-}
-.mii-library .library-sidebar .sidebar-credits span {
-  color: var(--label);
-  font-size: 0.8rem;
-  font-weight: 600;
+.mii-library .library-sidebar .sidebar-disclaimer {
+  margin-top: auto;
 }
 .mii-library .library-list {
-  padding: 2rem;
+  padding: clamp(1rem, 4vw, 3.5rem);
   display: grid;
   grid-area: miiList;
   position: relative;
   overflow: auto;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
   grid-auto-rows: min-content;
   grid-auto-flow: row dense;
   grid-gap: 1rem;
 }
+.mii-library .library-list [hidden] {
+  display: none !important;
+}
+.mii-library .library-list .library-heading, .mii-library .library-list .library-no-results, .mii-library .library-list .library-welcome {
+  grid-column: 1/-1;
+}
+.mii-library .library-list .library-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--stroke);
+}
+.mii-library .library-list .library-heading h2 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+}
+.mii-library .library-list .library-heading small {
+  color: var(--label);
+}
+.mii-library .library-list .library-heading input {
+  width: min(100%, 16rem);
+}
+.mii-library .library-list:has(.library-welcome) {
+  grid-template-rows: auto 1fr;
+}
+.mii-library .library-list .library-welcome {
+  margin: auto;
+  max-width: 28rem;
+  padding: 2rem 0;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+.mii-library .library-list .library-welcome h3 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+.mii-library .library-list .library-welcome p {
+  margin: 0;
+  color: var(--label);
+  line-height: 1.55;
+}
+.mii-library .library-list .library-welcome .welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
 .mii-library .library-list .library-list-mii {
+  padding: 0;
+  gap: 0;
+  border: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background: var(--color);
@@ -1217,6 +1389,10 @@ select[type=checkbox]:checked {
   cursor: pointer;
   transition: box-shadow cubic-bezier(0.16, 1, 0.3, 1) 0.8s;
   box-shadow: 0 0 0 0 var(--selection-color);
+}
+.mii-library .library-list .library-list-mii:focus-visible {
+  outline: 3px solid var(--selection-color);
+  outline-offset: 3px;
 }
 .mii-library .library-list .library-list-mii.highlight {
   box-shadow: 0 0 0 0.3rem var(--selection-color);
@@ -1230,6 +1406,7 @@ select[type=checkbox]:checked {
   aspect-ratio: 1/1;
 }
 .mii-library .library-list .library-list-mii span {
+  overflow-wrap: anywhere;
   width: 100%;
   background: rgba(0, 0, 0, 0.5333333333);
   color: white !important;
@@ -1248,13 +1425,26 @@ select[type=checkbox]:checked {
     background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.4666666667), rgba(255, 255, 255, 0.4666666667));
   }
 }
-@media screen and (max-width: 960px) {
+.mii-library .craft-primary {
+  background: #924124;
+  border-color: #924124;
+  color: #fff;
+}
+.mii-library .craft-primary:hover {
+  background: #79351c;
+}
+@media screen and (max-width: 720px) {
   .mii-library {
-    grid-template-areas: "miiList miiList" "sidebar sidebar";
+    grid-template-areas: "miiList" "sidebar";
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr auto;
   }
   .mii-library .library-sidebar {
     flex-direction: row;
+    flex-wrap: wrap;
+    padding: 0.75rem;
+    border-inline-end: 0;
+    border-top: 1px solid var(--stroke);
   }
   .mii-library .library-sidebar button {
     flex: 1;
@@ -1263,10 +1453,14 @@ select[type=checkbox]:checked {
     display: none;
   }
   .mii-library .library-sidebar .sidebar-buttons {
-    flex: 1;
+    flex: 1 1 12rem;
+    flex-direction: row;
+    gap: 0.5rem;
   }
-  .mii-library .library-sidebar .sidebar-credits {
-    flex-shrink: 1;
+  .mii-library .library-sidebar .sidebar-disclaimer {
+    flex: 1 1 12rem;
+    margin: 0;
+    font-size: 0.75rem;
   }
 }
 

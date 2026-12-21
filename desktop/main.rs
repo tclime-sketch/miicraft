@@ -42,15 +42,16 @@ fn main() -> Result<(), Box<dyn Error>> {
         .ok_or("Cannot locate user data directory")?
         .join("miicraft");
     fs::create_dir_all(&profile)?;
-    gtk::init()?;
-    gtk::glib::set_application_name("MiiCraft");
     gtk::glib::set_prgname(Some("miicraft"));
+    gtk::glib::set_application_name("MiiCraft");
+    gtk::init()?;
     let window = gtk::Window::builder()
         .title("MiiCraft")
         .default_width(1100)
         .default_height(740)
         .build();
     window.set_icon_from_file(root.join("miicraft.svg"))?;
+    gtk::Window::set_default_icon_from_file(root.join("miicraft.svg"))?;
     let parent = window.clone();
     let mut context = WebContext::new(Some(profile));
     let _view = WebViewBuilder::new_with_web_context(&mut context)

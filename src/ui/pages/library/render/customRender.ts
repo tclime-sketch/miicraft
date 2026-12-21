@@ -165,7 +165,7 @@ export async function customRender(miiData: Mii) {
     camera: {
       label: "Camera",
       header:
-        "Use mouse or touch to move the camera around.\nUsing touch, rotate the camera around with one finger, and drag with two fingers to pan. Pinch with two fingers to zoom.\nIf you like this site, please consider sharing it with others and credit me or the site when you post your renders! 🙂",
+        "Drag to rotate the camera. On a touchscreen, drag with two fingers to pan or pinch to zoom.",
       items: [
         {
           type: FeatureSetType.Slider,

@@ -9,7 +9,6 @@ import { Library } from "./pages/Library";
 import Mii from "../external/mii-js/mii";
 import { MiiEditor } from "../class/MiiEditor";
 import {
-  displayUpdateNotice,
   Settings,
   updateSettings,
 } from "./pages/Settings";
@@ -27,8 +26,6 @@ export async function setupUi() {
   let mm = getMusicManager();
 
   updateSettings(true);
-
-  displayUpdateNotice();
 
   // for U theme
   let state: "main" | "edit" = "main";

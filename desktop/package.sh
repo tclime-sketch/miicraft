@@ -14,9 +14,15 @@ find "$appdir/usr/share/miicraft" -name '*.map' -delete
 ln -s usr/bin/miicraft "$appdir/AppRun"
 install -Dm644 desktop/miicraft.desktop "$appdir/usr/share/applications/miicraft.desktop"
 ln -s usr/share/applications/miicraft.desktop "$appdir/miicraft.desktop"
-icon="usr/share/icons/hicolor/512x512/apps/miicraft.png"
-mkdir -p "$appdir/$(dirname "$icon")"
-rsvg-convert -w 512 -h 512 public/miicraft.svg -o "$appdir/$icon"
-ln -s "$icon" "$appdir/miicraft.png"
+icons=usr/share/icons/hicolor
+install -Dm644 public/miicraft.svg "$appdir/$icons/scalable/apps/miicraft.svg"
+for size in 32 48 64 128 256 512; do
+  icon="$icons/${size}x${size}/apps/miicraft.png"
+  mkdir -p "$appdir/$(dirname "$icon")"
+  rsvg-convert -w "$size" -h "$size" public/miicraft.svg -o "$appdir/$icon"
+done
+ln -s "$icons/512x512/apps/miicraft.png" "$appdir/miicraft.png"
+cp "$appdir/miicraft.png" public/miicraft.png
+cp public/miicraft.png "$appdir/usr/share/miicraft/miicraft.png"
 export ARCH="$(uname -m)"
 "${APPIMAGETOOL:-appimagetool}" "$appdir" "release/MiiCraft-$ARCH.AppImage"

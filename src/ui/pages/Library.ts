@@ -4,7 +4,6 @@ import Modal, { buttonsOkCancel } from "../components/Modal";
 import Mii from "../../external/mii-js/mii";
 import { Buffer } from "../../../node_modules/buffer/index";
 import { AddButtonSounds } from "../../util/AddButtonSounds";
-import { createIconCard, createMiiCard } from "../../util/miiImageUtils";
 import { Config } from "../../config";
 import EditorIcons from "../../constants/EditorIcons";
 import { saveArrayBuffer } from "../../util/downloadLink";
@@ -15,7 +14,7 @@ import {
 } from "../../class/3d/shader/fflShaderConst";
 import { MiiFavoriteColorIconTable } from "../../constants/ColorTables";
 import { getString as _ } from "../../l10n/manager";
-import { replayUpdateNotice, Settings } from "./Settings";
+import { Settings } from "./Settings";
 import {
   adjustShaderQuery,
   ShaderType,
@@ -25,7 +24,7 @@ import { getSetting } from "../../util/SettingsHelper";
 import { playSound } from "../../class/audio/SoundManager";
 import { miiSelect } from "./library/select";
 import { miiCreateDialog } from "./library/new/_dialog";
-import { importMiiConfirmation } from "./library/importDialog";
+import { newFromScratch } from "./library/new/fromScratch";
 export const savedMiiCount = async () =>
   (await localforage.keys()).filter((k) => k.startsWith("mii-")).length;
 export const newMiiId = async () =>
@@ -116,7 +115,10 @@ export async function Library(highlightMiiId?: string) {
 
   const sidebar = new Html("div").class("library-sidebar").appendTo(container);
 
-  sidebar.append(new Html("h1").text(_("generic.app_title")));
+  sidebar.append(new Html("h1").appendMany(
+    new Html("img").attr({ src: "miicraft.svg", alt: "", width: "44", height: "44" }),
+    new Html("span").text(_("generic.app_title"))
+  ));
 
   const libraryList = new Html("div").class("library-list").appendTo(container);
 
@@ -132,17 +134,47 @@ export async function Library(highlightMiiId?: string) {
       }))
   );
 
+  const count = new Html("small").attr({ role: "status" });
+  const heading = new Html("header").class("library-heading").appendMany(
+    new Html("div").appendMany(new Html("h2").text("Mii library"), count)
+  ).appendTo(libraryList);
+  const countLabel = (n: number) => `${n} ${n === 1 ? "character" : "characters"}`;
+  count.text(countLabel(miis.length));
+
   if (miis.length === 0) {
     libraryList.append(
-      new Html("div")
-        .style({ position: "absolute", top: "2rem", left: "2rem" })
-        .text("You have no Miis yet. Create one to get started!")
+      new Html("section").class("library-welcome").appendMany(
+        new Html("img").attr({ src: "miicraft.svg", alt: "", width: "96", height: "96" }),
+        new Html("h3").text("Make your first Mii"),
+        new Html("p").text("Start from scratch, or bring in a character from a file or QR code."),
+        new Html("div").class("welcome-actions").appendMany(
+          AddButtonSounds(new Html("button").class("craft-primary").text("Start from scratch").on("click", newFromScratch)),
+          AddButtonSounds(new Html("button").text("More ways to create").on("click", miiCreateDialog))
+        )
+      )
     );
+  } else {
+    const emptyResult = new Html("p").class("library-no-results")
+      .text("No matching Miis. Try another name.").appendTo(libraryList);
+    emptyResult.elm.hidden = true;
+    const search = new Html("input").attr({
+      type: "search", placeholder: "Search by name", "aria-label": "Search Miis by name",
+    }).appendTo(heading);
+    search.on("input", () => {
+      const term = (search.elm as HTMLInputElement).value.trim().toLocaleLowerCase();
+      let matches = 0;
+      for (const card of libraryList.elm.querySelectorAll<HTMLElement>(".library-list-mii")) {
+        card.hidden = !card.textContent?.toLocaleLowerCase().includes(term);
+        if (!card.hidden) matches++;
+      }
+      count.text(term ? `${matches} of ${countLabel(miis.length)}` : countLabel(miis.length));
+      emptyResult.elm.hidden = matches !== 0;
+    });
   }
   let miiErrorCount = 0,
     miiCount = 0;
   for (const mii of miis) {
-    let miiContainer = new Html("div").class("library-list-mii");
+    let miiContainer = new Html("button").class("library-list-mii");
 
     AddButtonSounds(miiContainer);
 
@@ -188,6 +220,7 @@ export async function Library(highlightMiiId?: string) {
       }
 
       let miiImage = new Html("img").class("lazy").attr({
+        alt: "",
         "data-src":
           miiIconUrl(miiData, "library", "variableiconbody", 180, miiCount) +
           extraData,
@@ -362,7 +395,7 @@ export async function Library(highlightMiiId?: string) {
   sidebar.appendMany(
     new Html("div").class("sidebar-buttons").appendMany(
       AddButtonSounds(
-        new Html("button").text("Create Mii").on("click", async () => {
+        new Html("button").class("craft-primary").text("Create Mii").on("click", async () => {
           miiCreateDialog();
         })
       ),
@@ -372,195 +405,7 @@ export async function Library(highlightMiiId?: string) {
         })
       )
     ),
-    new Html("div").class("sidebar-credits").appendMany(
-      new Html("div")
-        .class("flex-group")
-        .style({ width: "100%" })
-        .appendMany(
-          AddButtonSounds(
-            new Html("button")
-              .text("Credits")
-              .on("click", async () => {
-                var m = Modal.modal(
-                  "Credits",
-                  "",
-                  "body",
-                  { text: "Cancel" },
-                  { text: "OK" }
-                );
-                m.qs(".modal-body span")!.cleanup();
-                m.qs(".modal-content")!.style({
-                  "max-width": "100%",
-                  "max-height": "100%",
-                });
-                const mb = m.qs(".modal-body")!;
-                m.qs(".modal-content")!.style({ position: "relative" });
-                const container = new Html("div").class("col").prependTo(mb);
-                new Html("span")
-                  .text("Check out the people behind Mii Creator!")
-                  .style({
-                    "font-size": "20px",
-                    "flex-shrink": "0",
-                    "margin-bottom": "-16px",
-                  })
-                  .prependTo(mb);
-
-                // hey stop snooping! you'll ruin the fun :(
-                new Html("a")
-                  .text("secret?")
-                  .style({
-                    "font-size": "10px",
-                    opacity: "0.3",
-                    cursor: "pointer",
-                    position: "absolute",
-                    bottom: "10px",
-                    right: "10px",
-                  })
-                  .on("click", (e) => {
-                    m.qs("button")?.elm.click();
-
-                    const mii = new Mii(
-                      Buffer.from(
-                        "A8EAwELycUHCpfBSXhcDbS/5Fhz6rQAAWS1KAGEAcwBtAGkAbgBlAAAAAAAAABw3ExB7ASFuQxwNZMcYAAgegg0AMEGzW4JtcwBvAHMAaQBnAG8AbgBhAGwAAAAAAMwDAAAAAAAAAAAAAAAA",
-                        "base64"
-                      )
-                    );
-                    importMiiConfirmation(mii, "Mii Creator (Special Mii)");
-                  })
-                  .appendTo(mb);
-
-                createMiiCard(
-                  container,
-                  "Austin☆²¹ / Kat21",
-                  "datkat21",
-                  "https://github.com/datkat21",
-                  "Author of Mii Creator",
-                  "00070e555d5863674e53666975777c767c7d848b9299989f9ea1a8a9b5bc89e1e9efececf6ecf6ece8f3faf7fbfdfe"
-                );
-                createMiiCard(
-                  container,
-                  "Arian",
-                  "ariankordi",
-                  "https://github.com/ariankordi",
-                  'Creator of <a target="_blank" href="https://mii-unsecure.ariankordi.net">Mii Renderer (REAL)</a> and was a big help with debugging many issues',
-                  "080037030d020531020c030105040a0209000001000a011004010b0100662f04000214031603140d04000a020109"
-                );
-                createMiiCard(
-                  container,
-                  "obj",
-                  "objecty",
-                  "https://x.com/objecty_twitt",
-                  "Composed the music for the site",
-                  "00070e3b3f3c4649555e5c6675777a7a7f7e818890979ea5b4b7bebbbac188bdc6ced4ccd6cccfe3f5f8fffcff0513"
-                );
-                createMiiCard(
-                  container,
-                  "Timothy",
-                  "Timimimi",
-                  "https://github.com/Timiimiimii",
-                  "Modeled many of the custom hats and helped with debugging",
-                  "00070e3c4554575c616c6872818b909da0b1b7bec3cad0d78f93a1b1c0c78ce8f0f8fdf2f8f3f7ebebf6fdfcfffffb"
-                );
-                createMiiCard(
-                  container,
-                  "David J.",
-                  "dwyazzo90",
-                  "https://x.com/dwyazzo90",
-                  "Helped with design and created the Wii U theme",
-                  "0800450308040402020c0308060406020a0001000006000804000a0800326702010314031304190d04000a040109"
-                );
-              })
-              .style({ flex: "1" })
-          ),
-          AddButtonSounds(
-            new Html("button")
-              .text("Help/Contact")
-              .on("click", async () => {
-                var m = Modal.modal(
-                  "Contact",
-                  "",
-                  "body",
-                  { text: "Cancel" },
-                  { text: "OK" }
-                );
-                m.qs(".modal-body span")!.cleanup();
-                m.qs(".modal-content")!.style({
-                  "max-width": "100%",
-                  "max-height": "100%",
-                });
-                const mb = m.qs(".modal-body")!;
-                m.qs(".modal-content")!.style({ position: "relative" });
-                const container = new Html("div")
-                  .class("col")
-                  .style({ gap: "0" })
-                  .prependTo(mb);
-                new Html("span")
-                  .text("Here's where you can contact the author, Kat21")
-                  .style({
-                    "font-size": "20px",
-                    "flex-shrink": "0",
-                    "margin-bottom": "-16px",
-                  })
-                  .prependTo(mb);
-
-                // hey stop snooping! you'll ruin the fun :(
-                new Html("a")
-                  .text("secret?")
-                  .style({
-                    "font-size": "10px",
-                    opacity: "0.3",
-                    cursor: "pointer",
-                    position: "absolute",
-                    bottom: "10px",
-                    left: "10px",
-                  })
-                  .on("click", (e) => {
-                    m.qs("button")?.elm.click();
-
-                    const mii = new Mii(
-                      Buffer.from(
-                        "AwEAwAAAAAAAAAAAAP91dC/5Fhz6rQAAAChiAG8AbwBlAHkAAAAAAAAAAAAAABRvEwBJBBJvQxgNVGUUABoTqAoAACmwUUhQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE8TAGMyCAAANgACC2QA",
-                        "base64"
-                      )
-                    );
-                    importMiiConfirmation(mii, "Mii Creator (Special Mii)");
-                  })
-                  .appendTo(mb);
-
-                createIconCard(
-                  container,
-                  "E-mail (Preferred)",
-                  "mailto:datkat21.yt@gmail.com",
-                  "datkat21.yt@gmail.com",
-                  EditorIcons.contact_email
-                );
-                createIconCard(
-                  container,
-                  "Discord",
-                  "",
-                  "kat21",
-                  EditorIcons.contact_discord
-                );
-                createIconCard(
-                  container,
-                  "File an issue on GitHub",
-                  "https://github.com/datkat21/mii-creator",
-                  "datkat21/mii-creator",
-                  EditorIcons.contact_github
-                );
-              })
-              .style({ flex: "1" })
-          )
-        ),
-      new Html("strong").text("This site is not affiliated with Nintendo."),
-      new Html("small")
-        .text(`${Config.version.string} (${Config.version.name})`)
-        .style({ cursor: "pointer" })
-        .on("click", () => {
-          replayUpdateNotice();
-        })
-      // new Html("strong").text("Please send any feedback or bug reports either through GitHub issues or to my email: datkat21.yt@gmail.com"),
-    )
+    new Html("small").class("sidebar-disclaimer").text("MiiCraft is not affiliated with Nintendo.")
   );
 }
 

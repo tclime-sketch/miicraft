@@ -4,5 +4,6 @@ Name=MiiCraft
 Comment=Create and edit Mii characters
 Exec=miicraft
 Icon=miicraft
+StartupWMClass=miicraft
 Terminal=false
 Categories=Graphics;3DGraphics;

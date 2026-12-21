@@ -298,62 +298,77 @@ export class MiiEditor {
 
     const tabs = TabList([
       {
+        label: "Face",
         icon: EditorIcons.head,
         select: TabInit(HeadTab, CameraPosition.MiiHead),
       },
       {
+        label: "Hair",
         icon: EditorIcons.hair,
         select: TabInit(HairTab, CameraPosition.MiiHead),
       },
       {
+        label: "Headwear",
         icon: EditorIcons.hat,
         select: TabInit(ExtHatTab, CameraPosition.MiiHead),
       },
       {
+        label: "Eyebrows",
         icon: EditorIcons.eyebrows,
         select: TabInit(EyebrowTab, CameraPosition.MiiHead),
       },
       {
+        label: "Eyes",
         icon: EditorIcons.eyes,
         select: TabInit(EyeTab, CameraPosition.MiiHead),
       },
       {
+        label: "Nose",
         icon: EditorIcons.nose,
         select: TabInit(NoseTab, CameraPosition.MiiHead),
       },
       {
+        label: "Mouth",
         icon: EditorIcons.mouth,
         select: TabInit(MouthTab, CameraPosition.MiiHead),
       },
       {
+        label: "Facial hair",
         icon: EditorIcons.facialHair,
         select: TabInit(FacialHairTab, CameraPosition.MiiHead),
       },
       {
+        label: "Mole",
         icon: EditorIcons.mole,
         select: TabInit(MoleTab, CameraPosition.MiiHead),
       },
       {
+        label: "Glasses",
         icon: EditorIcons.glasses,
         select: TabInit(GlassesTab, CameraPosition.MiiHead),
       },
       {
+        label: "Build",
         icon: EditorIcons.scale,
         select: TabInit(ScaleTab, CameraPosition.MiiFullBody),
       },
       {
+        label: "Favorite color",
         icon: EditorIcons.favoriteColor,
         select: TabInit(FavoriteColorTab, CameraPosition.MiiFullBody),
       },
       {
+        label: "Character options",
         icon: EditorIcons.gender,
         select: TabInit(OptionsTab, CameraPosition.MiiFullBody),
       },
       {
+        label: "Name and creator",
         icon: EditorIcons.details,
         select: TabInit(MiscTab, CameraPosition.MiiFullBody),
       },
       {
+        label: "Save",
         icon: EditorIcons.save + "<span>Save</span>",
         type: "tab-save",
         select: () => {

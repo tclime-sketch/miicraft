@@ -10,7 +10,6 @@ import {
   ShaderType,
   BodyType,
 } from "../../constants/BodyShaderTypes";
-import { Config } from "../../config";
 
 export const updateSettings = async (force: boolean = false) => {
   // Background Music
@@ -164,12 +163,14 @@ export const settingsInfo: Record<string, any> = {
   },
   theme: {
     type: "multi",
-    label: "Theme",
+    label: "Color theme",
     default: "default",
     description:
-      "When this is set to default, your device's color theme preferences will be used.",
+      "System follows your desktop. White keeps the app light even when your desktop is dark.",
     choices: [
-      { label: "Default", value: "default" },
+      { label: "System", value: "default" },
+      { label: "White", value: "light" },
+      { label: "Dark", value: "dark" },
       { label: "Wii U", value: "wiiu" },
     ],
   },
@@ -310,19 +311,6 @@ export const settingsInfo: Record<string, any> = {
       },
     ],
   },
-  updateNotices: {
-    type: "non-settings-multi",
-    label: "Update Notices",
-    description: "View the last update notice if you missed it.",
-    choices: [
-      {
-        label: "Review update notice",
-        select() {
-          replayUpdateNotice();
-        },
-      },
-    ],
-  },
 };
 
 const prefix = "settings_";
@@ -337,10 +325,21 @@ export async function Settings() {
     text: "Cancel",
   });
 
+  modal.classOn("settings-dialog");
   const modalBody = modal.qs(".modal-body")!.clear();
-  // fix wii u theme center-aligning items
-  modalBody.elm.style.setProperty("align-items", "flex-start", "important");
-  modalBody.elm.style.setProperty("max-width", "600px");
+  const sections = [
+    { title: "Appearance", keys: ["theme"] },
+    { title: "Sound", keys: ["bgm", "sfx"] },
+    { title: "Editor and rendering", keys: ["editMode", "cameraPan", "shaderType", "simpleShaderLegacyColors", "bodyModel", "bodyModelHands", "autoCloseCustomRender", "customRenderGreenScreen"] },
+    { title: "QR scanner", keys: ["allowQrCamera", "autoCloseQrScan"] },
+    { title: "Save data", keys: ["saveData"] },
+  ];
+  const groups = new Map<string, Html>();
+  for (const section of sections) {
+    const group = new Html("details").append(new Html("summary").text(section.title)).appendTo(modalBody);
+    (group.elm as HTMLDetailsElement).open = section.title === "Appearance";
+    for (const key of section.keys) groups.set(key, group);
+  }
 
   async function checkConditions() {
     const items = [...elements];
@@ -411,7 +410,7 @@ export async function Settings() {
           new Html("small").text(settingsInfo[key].description)
         );
         elements.set(key, checkboxDiv.elm);
-        modalBody.append(checkboxDiv);
+        (groups.get(key) ?? modalBody).append(checkboxDiv);
         break;
       case "multi":
         const val = await localforage.getItem(prefixedKey);
@@ -446,7 +445,7 @@ export async function Settings() {
                   ? "selected-setting"
                   : (undefined as any)
               )
-              .attr({ "data-setting": prefixedKey })
+              .attr({ "data-setting": prefixedKey, "aria-pressed": String(c.value === val || isActive) })
               .text(c.label)
               .on("click", async (e) => {
                 prevSetting[key] = String(
@@ -478,11 +477,12 @@ export async function Settings() {
                 }
                 updateSettings();
                 checkConditions();
-                const t = e.target as HTMLElement;
+                const t = multiButton.elm;
                 t.parentElement!.querySelectorAll(
                   `[data-setting="${prefixedKey}"]`
                 ).forEach((p) => {
                   p.classList.remove("selected-setting");
+                  p.setAttribute("aria-pressed", "false");
                 });
                 if (c.isColor !== undefined) {
                   if (isActive) {
@@ -491,6 +491,7 @@ export async function Settings() {
                   const color = String(await localforage.getItem(prefixedKey));
                   if (colorSpan) colorSpan.style({ "background-color": color });
                 } else t.classList.add("selected-setting");
+                t.setAttribute("aria-pressed", String(t.classList.contains("selected-setting")));
               });
 
             if (colorSpan !== undefined) {
@@ -516,7 +517,7 @@ export async function Settings() {
             .appendMany(...options)
         );
         elements.set(key, multiDiv.elm);
-        modalBody.append(multiDiv);
+        (groups.get(key) ?? modalBody).append(multiDiv);
         break;
       case "non-settings-multi":
         const nonSettingsMulti = new Html("div").class("col").appendMany(
@@ -548,104 +549,10 @@ export async function Settings() {
             )
         );
         elements.set(key, nonSettingsMulti.elm);
-        modalBody.append(nonSettingsMulti);
+        (groups.get(key) ?? modalBody).append(nonSettingsMulti);
         break;
     }
   }
 
   await checkConditions();
-}
-
-export async function replayUpdateNotice() {
-  await setSetting(`has-seen-${Config.version.string}`, false);
-  displayUpdateNotice();
-  // Modal.modal(
-  //   "Notice",
-  //   "This display the update notice again. Do you want to continue?",
-  //   "body",
-  //   { text: "Cancel" },
-  //   {
-  //     text: "Yes",
-  //     async callback(e) {
-  //       await setSetting(`has-seen-${Config.version.string}`, false);
-  //       displayUpdateNotice();
-  //     },
-  //   },
-  //   { text: "No" }
-  // );
-}
-
-export async function displayUpdateNotice() {
-  const seenKey = `has-seen-${Config.version.string}`;
-  const seenValue = await getSetting(seenKey);
-  const notSeenLatest = seenValue === false || seenValue === null;
-
-  // https://stackoverflow.com/a/326076
-  const isInIframe = window.self !== window.top;
-
-  // Should the user see the update popup?
-  const shouldSeeNotice =
-    // Do not show to first time users
-    !window.firstVisit && // NOTE: src/l10n/manager.ts
-    // undefined = l10n manager did not run?, false = language key is null (never ran site)
-    !isInIframe && // Do not show to API users
-    // Show if has-seen key doesn't exist
-    notSeenLatest;
-
-  console.log(
-    `notSeenLatest: ${notSeenLatest}\nfirstVisit: ${window.firstVisit}\nshould see update notice?: ${shouldSeeNotice}`
-  );
-
-  if (window.firstVisit && !isInIframe) {
-    // First time? You have "seen" the current version
-    await setSetting(seenKey, true);
-  } else if (shouldSeeNotice) {
-    let m = Modal.modal(
-      `New Update: ${Config.version.string}`,
-      "Yes new update", // placeholder will be replaced
-      "body",
-      {
-        text: "OK",
-      }
-    );
-    const button = m.qs("button")!.elm as HTMLButtonElement;
-    button.disabled = true;
-
-    // trying not to be too pushy  but i need to make users fully aware of the new update
-    let timer = 10;
-
-    function update() {
-      if (timer !== 0) m.qs("button")!.text(`OK (${timer})`);
-      else {
-        clearInterval(i);
-        button.disabled = false;
-        button.innerText = "OK";
-
-        button.addEventListener("click", () => {
-          setSetting(`has-seen-${Config.version.string}`, true);
-        });
-      }
-    }
-
-    m.qs(".modal-body span")!.cleanup();
-    // free vulnerability for you
-    m.qs(".modal-body")!.prepend(
-      new Html("div")
-        .style({ "max-width": "720px" })
-        .html(Config.version.changelog)
-    );
-    // Modify <a> tags in the changelog
-    m.qsa("a")!.forEach((b) => {
-      if (b === null) return;
-      AddButtonSounds(b);
-      b.attr({ target: "_blank" });
-    });
-
-    update();
-    var i = setInterval(() => {
-      timer--;
-      update();
-    }, 1000);
-    // await setSetting(`has-seen-${Config.version.string}`, true);
-  }
 }
