@@ -76,7 +76,7 @@ MiiCraft is an unofficial Linux desktop fork of [Mii Creator](https://github.com
 
 ## Install
 
-1. Download **`MiiCraft-0.2.0-x86_64.AppImage`** from the [v0.2.0 release](https://github.com/tclime-sketch/miicraft/releases/tag/v0.2.0).
+1. Download **`MiiCraft-0.2.0-x86_64.AppImage`** (and optionally **`MiiCraft-0.2.0-x86_64.AppImage.sha256`**) from the [v0.2.0 release](https://github.com/tclime-sketch/miicraft/releases/tag/v0.2.0).
 2. Make it executable and run it:
 
    ```bash
