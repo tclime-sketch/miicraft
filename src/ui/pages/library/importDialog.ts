@@ -1,4 +1,4 @@
-import localforage from "localforage";
+import { saveCharacter } from "../../../util/libraryStore";
 import type Mii from "../../../external/mii-js/mii";
 import Modal from "../../components/Modal";
 import { _shutdown, Library, miiIconUrl, newMiiId } from "../Library";
@@ -23,7 +23,8 @@ export async function importMiiConfirmation(
       text: "Save",
       async callback(e) {
         const id = await newMiiId();
-        await localforage.setItem(id, mii.encode().toString("base64"));
+        const data = mii.encode().toString("base64");
+        await saveCharacter(id, data, data);
         _shutdown()();
         Library(id);
       },

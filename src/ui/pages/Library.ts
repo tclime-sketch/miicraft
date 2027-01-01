@@ -25,10 +25,11 @@ import { playSound } from "../../class/audio/SoundManager";
 import { miiSelect } from "./library/select";
 import { miiCreateDialog } from "./library/new/_dialog";
 import { newFromScratch } from "./library/new/fromScratch";
+import { details, deleteCharacter, characterId } from "../../util/libraryStore";
+import { batchExport, drafts } from "./library/tools";
 export const savedMiiCount = async () =>
   (await localforage.keys()).filter((k) => k.startsWith("mii-")).length;
-export const newMiiId = async () =>
-  `mii-${Date.now()}-${await savedMiiCount()}`;
+export const newMiiId = characterId;
 export const miiIconUrl = (
   mii: Mii,
   source: string = "unknown",
@@ -131,6 +132,7 @@ export async function Library(highlightMiiId?: string) {
       .map(async (k) => ({
         id: k,
         mii: (await localforage.getItem(k)) as string,
+        meta: await details(k),
       }))
   );
 
@@ -158,23 +160,47 @@ export async function Library(highlightMiiId?: string) {
       .text("No matching Miis. Try another name.").appendTo(libraryList);
     emptyResult.elm.hidden = true;
     const search = new Html("input").attr({
-      type: "search", placeholder: "Search by name", "aria-label": "Search Miis by name",
+      type: "search", placeholder: "Search names or tags", "aria-label": "Search names or tags",
     }).appendTo(heading);
-    search.on("input", () => {
+    const sort = document.createElement("select");
+    sort.setAttribute("aria-label", "Library sort order");
+    for (const [label, value] of [["Oldest first","old"],["Newest first","new"],["Name A–Z","name"],["Favorites first","favorite"]])
+      sort.add(new Option(label, value));
+    sort.value = localStorage.getItem("library-sort") || "old";
+    heading.elm.append(sort);
+    const favorites = document.createElement("input");
+    favorites.type = "checkbox";
+    const favLabel = document.createElement("label");
+    favLabel.append(favorites, " Favorites"); heading.elm.append(favLabel);
+    const filter = () => {
       const term = (search.elm as HTMLInputElement).value.trim().toLocaleLowerCase();
       let matches = 0;
-      for (const card of libraryList.elm.querySelectorAll<HTMLElement>(".library-list-mii")) {
-        card.hidden = !card.textContent?.toLocaleLowerCase().includes(term);
+      for (const card of Array.from(libraryList.elm.querySelectorAll<HTMLElement>(".library-list-mii"))) {
+        card.hidden = !card.textContent?.toLocaleLowerCase().includes(term) || (favorites.checked && card.dataset.favorite !== "true");
         if (!card.hidden) matches++;
       }
-      count.text(term ? `${matches} of ${countLabel(miis.length)}` : countLabel(miis.length));
+      count.text(matches !== miis.length ? `${matches} of ${countLabel(miis.length)}` : countLabel(miis.length));
       emptyResult.elm.hidden = matches !== 0;
-    });
+    };
+    favorites.onchange = filter;
+    search.on("input", filter);
+    const reorder = () => {
+      const cards = Array.from(libraryList.elm.querySelectorAll<HTMLElement>(".library-list-mii"));
+      cards.sort((a,b) => {
+        if (sort.value === "name") return (a.dataset.name ?? "").localeCompare(b.dataset.name ?? "");
+        if (sort.value === "favorite" && a.dataset.favorite !== b.dataset.favorite) return a.dataset.favorite === "true" ? -1 : 1;
+        return (sort.value === "new" ? -1 : 1) * (Number(a.dataset.order) - Number(b.dataset.order));
+      });
+      libraryList.elm.append(...cards);
+    };
+    sort.onchange = () => { localStorage.setItem("library-sort", sort.value); reorder(); };
+    queueMicrotask(() => { reorder(); window.LazyLoad.update(); });
   }
   let miiErrorCount = 0,
     miiCount = 0;
   for (const mii of miis) {
     let miiContainer = new Html("button").class("library-list-mii");
+    miiContainer.elm.dataset.order = String(miiCount + miiErrorCount);
 
     AddButtonSounds(miiContainer);
 
@@ -246,6 +272,10 @@ export async function Library(highlightMiiId?: string) {
       }
 
       let miiName = new Html("span").text(miiData.miiName);
+      const favorite = mii.meta.favorite ?? miiData.favorite;
+      miiContainer.elm.dataset.favorite = String(favorite);
+      miiContainer.elm.dataset.name = miiData.miiName;
+      if (favorite) miiName.text("★ " + miiData.miiName);
 
       let miiEditCallback = miiSelect(mii, miiData, specialMii);
 
@@ -293,6 +323,7 @@ export async function Library(highlightMiiId?: string) {
       });
 
       miiContainer.appendMany(miiImage, miiName).appendTo(libraryList);
+      if (mii.meta.tags?.length) miiContainer.append(new Html("small").text(mii.meta.tags.join(" · ")));
 
       requestAnimationFrame(() => {
         if (highlightMiiId !== undefined) {
@@ -363,7 +394,7 @@ export async function Library(highlightMiiId?: string) {
                 "body",
                 {
                   async callback(e) {
-                    await localforage.removeItem(mii.id);
+                    await deleteCharacter(mii.id);
                     await shutdown();
                     Library();
                   },
@@ -394,6 +425,8 @@ export async function Library(highlightMiiId?: string) {
 
   sidebar.appendMany(
     new Html("div").class("sidebar-buttons").appendMany(
+      AddButtonSounds(new Html("button").text("Drafts").on("click", drafts)),
+      AddButtonSounds(new Html("button").text("Batch export").on("click", () => batchExport(miis))),
       AddButtonSounds(
         new Html("button").class("craft-primary").text("Create Mii").on("click", async () => {
           miiCreateDialog();

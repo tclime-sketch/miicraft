@@ -3,6 +3,7 @@ import * as sass from "sass";
 // Keep the editor's relative module and asset URLs identical to the web build.
 for (const [entry, outdir] of [
   ["src/main.ts", "public/dist"],
+  ["src/desktop-export.ts", "public/dist"],
   ["src/api.ts", "public/dist"],
   ["src/l10n/lang/en_US.ts", "public/dist/lang"],
 ]) {

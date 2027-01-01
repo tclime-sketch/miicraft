@@ -1,5 +1,6 @@
 import localforage from "localforage";
-import { MiiEditor } from "../../../class/MiiEditor";
+import { details, detailsKey, characterId, deleteCharacter, saveCharacter } from "../../../util/libraryStore";
+import { editCharacter, organize } from "./tools";
 import type Mii from "../../../external/mii-js/mii";
 import Modal from "../../components/Modal";
 import {
@@ -17,7 +18,9 @@ export const miiSelect = (
   miiData: Mii,
   isSpecial: boolean
 ) => {
-  return () => {
+  return async () => {
+    const meta = await details(mii.id);
+    const favorite = meta.favorite ?? miiData.favorite;
     const modal = Modal.modal(
       miiData.miiName,
       "What would you like to do?",
@@ -34,18 +37,26 @@ export const miiSelect = (
               { text: "OK" }
             );
           } else {
-            await _shutdown()();
-            new MiiEditor(
-              0,
-              async (m, shouldSave) => {
-                if (shouldSave === true) await localforage.setItem(mii.id, m);
-                Library();
-              },
-              mii.mii
-            );
+            await editCharacter(mii.mii, mii.id, meta.original);
           }
         },
       },
+      ...(!isSpecial ? [{ text: "Make a variant", async callback() {
+        const id = characterId();
+        await saveCharacter(id, mii.mii, mii.mii);
+        await editCharacter(mii.mii, id, mii.mii);
+      } }] : []),
+      { text: favorite ? "Remove favorite" : "Favorite", async callback() {
+        await localforage.setItem(detailsKey(mii.id), { ...meta, favorite: !favorite });
+        await _shutdown()(); await Library(mii.id);
+      } },
+      { text: "Edit tags", callback: () => organize(mii) },
+      ...(meta.original && !isSpecial ? [{ text: "Revert to original", async callback() {
+        if (await Modal.prompt("Revert to original?", "Replace the saved character with its original appearance?", "body", true)) {
+          await saveCharacter(mii.id, meta.original!);
+          await _shutdown()(); await Library(mii.id);
+        }
+      } }] : []),
       {
         text: "Delete",
         async callback() {
@@ -117,7 +128,7 @@ export const miiSelect = (
                 setTimeout(async () => {
                   closeModal();
                   release();
-                  await localforage.removeItem(mii.id);
+                  await deleteCharacter(mii.id);
                   await _shutdown()();
                   Library();
                 }, 1000);

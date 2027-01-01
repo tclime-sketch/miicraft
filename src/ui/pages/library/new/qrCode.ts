@@ -2,11 +2,10 @@ import Html from "@datkat21/html";
 import { Buffer } from "../../../../../node_modules/buffer";
 import Mii from "../../../../external/mii-js/mii";
 import {
-  initQrCam,
+  attachScanner,
   QrScanDataType,
   QrScannerError,
   setQRCallback,
-  startScanner,
 } from "../../../../util/DecodeQRCode";
 import { getSetting } from "../../../../util/SettingsHelper";
 import Modal from "../../../components/Modal";
@@ -15,10 +14,11 @@ import { miiCreateDialog } from "./_dialog";
 
 export const newFromQRCode = async () => {
   let qrReturnToMenu = true;
+  let closeScanner = () => {};
   const m = Modal.modal("Scan QR Code", "", "body", {
     text: "Cancel",
     callback: () => {
-      m.qs("#stop-camera")!.elm.click();
+      closeScanner();
       if (qrReturnToMenu) miiCreateDialog();
     },
   });
@@ -64,15 +64,17 @@ export const newFromQRCode = async () => {
     )
   );
 
-  startScanner(mb.qs("#cam-list")!.elm);
-  initQrCam(
-    mb.qs("#cam-list")!.elm,
+  const allowCamera = await getSetting("allowQrCamera");
+  closeScanner = attachScanner(
+    mb.qs("#qr-video")!.elm as HTMLVideoElement,
+    mb.qs("#cam-list")!.elm as HTMLSelectElement,
     mb.qs("#start-camera")!.elm as HTMLButtonElement,
     mb.qs("#stop-camera")!.elm as HTMLButtonElement,
-    mb.qs("#file-input")!.elm as HTMLInputElement
+    mb.qs("#file-input")!.elm as HTMLInputElement,
+    allowCamera
   );
 
-  if ((await getSetting("allowQrCamera")) === false) {
+  if (!allowCamera) {
     // Hide unused items if camera isn't allowed
     mb.qsa('span[for="cam-list"], #cam-list, .flex-group, video')!.forEach(
       (e) => e!.style({ display: "none" })
@@ -101,8 +103,6 @@ export const newFromQRCode = async () => {
       var mii: Mii;
       switch (dataType) {
         case QrScanDataType.GenericWiiU3ds:
-          mii = new Mii(data);
-          qrImportConfirmation(mii, "3DS/Wii U QR Code");
           mii = new Mii(data);
           qrImportConfirmation(mii, "3DS/Wii U QR Code");
           break;

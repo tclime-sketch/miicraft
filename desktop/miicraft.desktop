@@ -2,7 +2,8 @@
 Type=Application
 Name=MiiCraft
 Comment=Create and edit Mii characters
-Exec=miicraft
+Exec=miicraft %f
+MimeType=application/x-miicraft;application/x-ffsd;
 Icon=miicraft
 StartupWMClass=miicraft
 Terminal=false

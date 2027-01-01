@@ -1,11 +1,10 @@
 import Html from "@datkat21/html";
-import localforage from "localforage";
 import { Buffer } from "../../../../../node_modules/buffer";
-import { MiiEditor } from "../../../../class/MiiEditor";
+import { editCharacter } from "../tools";
 import { FFLiDatabaseRandom_Get } from "../../../../external/ffl/FFLiDatabaseRandom";
 import Mii from "../../../../external/mii-js/mii";
 import Modal from "../../../components/Modal";
-import { _shutdown, Library, miiIconUrl, newMiiId } from "../../Library";
+import { miiIconUrl } from "../../Library";
 import { miiCreateDialog } from "./_dialog";
 
 export const newFromLookalike = async () => {
@@ -154,16 +153,7 @@ export const newFromLookalike = async () => {
       button.on("click", () => {
         // Click the invisible "confirm" button to close the modal normally
         m.qs(".flex-group button")?.elm.click();
-        _shutdown()();
-        new MiiEditor(
-          0,
-          async (m, shouldSave) => {
-            if (shouldSave === true)
-              await localforage.setItem(await newMiiId(), m);
-            Library();
-          },
-          randomMiiB64
-        );
+        editCharacter(randomMiiB64, undefined, randomMiiB64);
       });
     }
   }

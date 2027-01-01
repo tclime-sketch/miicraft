@@ -21,10 +21,25 @@ import { Config } from "../config";
 import Html from "@datkat21/html";
 import { AddButtonSounds } from "../util/AddButtonSounds";
 import { customRender } from "./pages/library/render/customRender";
+import { editCharacter, importFiles } from "./pages/library/tools";
+import { readCharacter } from "../util/characterFile";
 
 export async function setupUi() {
+  document.addEventListener("dragover", e => {
+    if (e.dataTransfer?.types.includes("Files")) e.preventDefault();
+  });
+  let importing = false;
+  document.addEventListener("drop", async e => {
+    if (!e.dataTransfer?.files.length) return;
+    e.preventDefault();
+    if (importing) return;
+    importing = true;
+    try { await importFiles(Array.from(e.dataTransfer.files)); }
+    finally { importing = false; }
+  });
   let mm = getMusicManager();
 
+  const existingProfile = await localforage.getItem("settings_theme") !== null;
   updateSettings(true);
 
   // for U theme
@@ -201,7 +216,23 @@ export async function setupUi() {
     } else if (searchParams.has("settings")) {
       Settings();
     } else Library();
-  } else Library();
+  } else {
+    await Library();
+    if (window.desktopInput) {
+      try {
+        const data = readCharacter(Buffer.from(window.desktopInput, "base64")).encode().toString("base64");
+        await editCharacter(data, undefined, data);
+      } catch (e) { Modal.alert("Cannot open Mii", String(e)); }
+    } else if (window.desktopVersion) {
+      const last = await localforage.getItem("desktop-version");
+      if (last !== window.desktopVersion) {
+        if (existingProfile || last !== null) {
+          await Modal.alert(`What's new in MiiCraft ${window.desktopVersion}`, "Open Mii files from your desktop, organize your library with tags and favorites, and resume unfinished edits from Drafts. Look under Edit tools for history, comparison and locked rerolls.");
+        }
+        await localforage.setItem("desktop-version", window.desktopVersion);
+      }
+    }
+  }
 
   getSoundManager().setVolume(0.28);
   mm.setVolume(0.28);

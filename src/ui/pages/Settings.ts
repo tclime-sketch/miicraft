@@ -2,6 +2,7 @@ import { AddButtonSounds } from "../../util/AddButtonSounds";
 import Modal from "../components/Modal";
 import Html from "@datkat21/html";
 import localforage from "localforage";
+import { backupLibrary, restoreLibrary } from "../../util/libraryStore";
 import { getMusicManager } from "../../class/audio/MusicManager";
 import { getSoundManager } from "../../class/audio/SoundManager";
 import { getSetting, setSetting } from "../../util/SettingsHelper";
@@ -234,80 +235,36 @@ export const settingsInfo: Record<string, any> = {
   saveData: {
     type: "non-settings-multi",
     label: "Save Data",
-    description: "Not implemented yet.",
+    description: "Back up characters, tags, favorites, originals and unfinished drafts together.",
     choices: [
       {
-        label: "Import",
-        async select() {
-          if (
-            (await Modal.prompt(
-              "WARNING",
-              "This will overwrite ALL of your currently saved Miis and delete them forever!\nPlease back up your save data before using this option.\n\nAre you certain that you understand the risk?",
-              "body"
-            )) === false
-          )
-            return;
-
+        label: "Restore library ZIP",
+        select() {
           const input = document.createElement("input");
           input.type = "file";
-          input.accept = "application/json";
-          document.body.appendChild(input);
+          input.accept = ".zip";
+          input.onchange = async () => {
+            const file = input.files?.[0];
+            if (!file) return;
+            try {
+              const restored = await restoreLibrary(file, async count => !!await Modal.prompt("Replace this library?",
+                `Replace all current characters and drafts with the backup (${count} characters)? Settings will be kept.`, "body", true));
+              if (restored) location.reload();
+            } catch (e) { Modal.alert("Restore failed", String(e)); }
+          };
           input.click();
-          requestAnimationFrame(() => {
-            document.body.removeChild(input);
-          });
-          input.addEventListener("change", async (e) => {
-            if (input.files === null) return;
-            if (input.files[0] === undefined) return;
-            console.log(input.files);
-
-            const reader = new FileReader();
-
-            reader.onload = function (event) {
-              const fileContent = event.target!.result;
-              console.log(fileContent);
-            };
-
-            reader.onerror = function (event) {
-              console.error("File reading error:", event);
-            };
-
-            reader.readAsText(input.files[0]);
-          });
         },
-        disabled: true,
       },
       {
-        label: "Export",
+        label: "Back up library ZIP",
         async select() {
-          let data: Record<string, string> = {};
-          for (const key of (await localforage.keys()).filter((k) =>
-            k.startsWith("mii")
-          )) {
-            console.log(key);
-            data[key] = (await localforage.getItem(key)) as string;
-          }
-          console.log(data);
-          const url = URL.createObjectURL(
-            new Blob([JSON.stringify(data)], { type: "application/json" })
-          );
-          const a = document.createElement("a");
-          a.href = url;
-          a.target = "_blank";
-          a.download = "mii-editor-save-data.json";
-          document.body.appendChild(a);
-          a.click();
-          requestAnimationFrame(() => {
-            a.remove();
-          });
+          try { await backupLibrary(); } catch (e) { Modal.alert("Backup failed", String(e)); }
         },
-        disabled: true,
       },
       {
-        label: "Delete",
-        type: "danger",
-        async select() {},
-        disabled: true,
+        label: "Open data folder",
+        disabled: !window.desktopVersion,
+        select() { window.ipc.postMessage("open-data-folder"); },
       },
     ],
   },

@@ -1344,7 +1344,7 @@ select[type=checkbox]:checked {
 .mii-library .library-list .library-heading small {
   color: var(--label);
 }
-.mii-library .library-list .library-heading input {
+.mii-library .library-list .library-heading input[type=search] {
   width: min(100%, 16rem);
 }
 .mii-library .library-list:has(.library-welcome) {
@@ -1468,4 +1468,40 @@ select[type=checkbox]:checked {
   .responsive-row-lg {
     flex-direction: row !important;
   }
+}
+.edit-tools {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 3;
+  padding: 0.5rem;
+  max-height: 90%;
+  overflow: auto;
+  background: var(--container-solid);
+  color: var(--text);
+  border-radius: 0.5rem;
+}
+.edit-tools summary {
+  cursor: pointer;
+}
+.edit-tools button {
+  display: block;
+  margin-top: 0.35rem;
+}
+.edit-tools fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0.3rem;
+}
+
+.compare-portraits {
+  display: flex;
+}
+.compare-portraits figure {
+  flex: 1;
+  text-align: center;
+  margin: 0.25rem;
+}
+.compare-portraits img {
+  width: min(160px, 30vw);
 }

@@ -1,9 +1,7 @@
-import localforage from "localforage";
-import { MiiEditor } from "../../../../class/MiiEditor";
+import { editCharacter } from "../tools";
 import { Config } from "../../../../config";
 import Loader from "../../../components/Loader";
 import Modal from "../../../components/Modal";
-import { _shutdown, Library, newMiiId } from "../../Library";
 import { miiCreateDialog } from "./_dialog";
 
 export const newFromNNID = async () => {
@@ -32,15 +30,7 @@ export const newFromNNID = async () => {
     return;
   }
 
-  _shutdown()();
-  new MiiEditor(
-    0,
-    async (m, shouldSave) => {
-      if (shouldSave === true) await localforage.setItem(await newMiiId(), m);
-      Library();
-    },
-    result.data
-  );
+  await editCharacter(result.data, undefined, result.data);
 };
 
 export const newFromPNID = async () => {
@@ -67,13 +57,6 @@ export const newFromPNID = async () => {
     return;
   }
 
-  _shutdown()();
-  new MiiEditor(
-    0,
-    async (m, shouldSave) => {
-      if (shouldSave === true) await localforage.setItem(await newMiiId(), m);
-      Library();
-    },
-    (await pnid.json()).data
-  );
+  const { data } = await pnid.json();
+  await editCharacter(data, undefined, data);
 };

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-miicraft">
+    <comment>MiiCraft character</comment>
+    <glob pattern="*.miic"/>
+  </mime-type>
+  <mime-type type="application/x-ffsd">
+    <comment>FFSD Mii character</comment>
+    <glob pattern="*.ffsd"/>
+    <glob pattern="*.cfsd"/>
+  </mime-type>
+</mime-info>

@@ -1,5 +1,6 @@
 import Html from "@datkat21/html";
 import localforage from "localforage";
+import { saveCharacter } from "../../util/libraryStore";
 import { MiiEditor, MiiGender } from "../../class/MiiEditor";
 import Modal from "../components/Modal";
 import Mii from "../../external/mii-js/mii";
@@ -268,7 +269,7 @@ const miiCreateDialog = () => {
 
                   id = await newMiiId();
 
-                  await localforage.setItem(id, miiDataToSave);
+                  await saveCharacter(id, miiDataToSave, miiDataToSave);
 
                   modal.qs(".modal-body button")!.elm.click();
                 } catch (e) {

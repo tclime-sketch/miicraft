@@ -9,7 +9,6 @@ import {
   SwitchMiiColorTable,
 } from "../constants/ColorTables.js";
 import Modal from "../ui/components/Modal.js";
-import { getSetting } from "./SettingsHelper.js";
 
 // AES keys
 const AES_CCM_KEY_HEX = "59FC817E6446EA6190347B20E9BDCE52";
@@ -277,13 +276,11 @@ function getExtraDataGenericName(data: string | any[]) {
 // }
 
 // QR Code Scanner for decoding
-let cameraScanner: any;
-
-export async function startScanner(camList: HTMLElement) {
-  console.log("startScanner()");
-  cameraScanner = new QrScanner(
-    document.getElementById("qr-video"),
-    (result: any) => handleQrCode(result),
+export function attachScanner(video: HTMLVideoElement, camList: HTMLSelectElement, start: HTMLButtonElement, stop: HTMLButtonElement, input: HTMLInputElement, allowCamera: boolean) {
+  let closed = false;
+  const scanner = new QrScanner(
+    video,
+    (result: any) => { if (!closed && result.bytes) { scanner.stop(); handleQrCode(result); } },
     {
       onDecodeError: (error: string | null) => {
         if (error === "No QR code found") return;
@@ -294,109 +291,26 @@ export async function startScanner(camList: HTMLElement) {
     }
   );
 
-  // const camList = document.getElementById("cam-list");
-  const allowCam = await getSetting("allowQrCamera");
-  if (allowCam) {
-    cameraScanner
-      .start()
-      .then(() => {
-        // List cameras after the scanner started to avoid listCamera's stream and the scanner's stream being requested
-        // at the same time which can result in listCamera's unconstrained stream also being offered to the scanner.
-        // Note that we can also start the scanner after listCameras, we just have it this way around in the demo to
-        // start the scanner earlier.
-        const existingCameras =
-          document.getElementsByClassName("device-camera");
-        Array.from(existingCameras).forEach((camera) => {
-          // go ahead and remove all existing cameras to repopulate camera list
-          camera.remove();
-        });
-        QrScanner.listCameras(true)
-          .then((cameras: any[]) =>
-            cameras.forEach((camera: { id: string; label: string }) => {
-              const option = document.createElement("option");
-              option.value = camera.id;
-              option.text = camera.label;
-              option.className = "device-camera";
-              camList.appendChild(option);
-            })
-          )
-          .catch((e) => {
-            QrScannerError(e);
-            console.error(e);
-          });
-      })
-      .catch((e: any) => {
-        QrScannerError(e);
-        console.error(e);
-      });
-  } else {
-    // ignore camera list and only display non-cam related errors
-    cameraScanner.start().catch((e: any) => {
-      if (e !== "Camera not found.") QrScannerError(e);
-    });
-  }
-}
-
-export async function initQrCam(
-  camList: HTMLElement,
-  startCamera: HTMLButtonElement,
-  stopCamera: HTMLButtonElement,
-  fileInput: HTMLInputElement
-) {
-  console.log("initQrCam()");
-  let allowCam = await getSetting("allowQrCamera");
-
-  const disableCam = () => {
-    camList.style.display = "none";
-    startCamera.style.display = "none";
-    stopCamera.style.display = "none";
-  };
-
-  if (allowCam) {
-    QrScanner.hasCamera()
-      .then((hasCamera: any) => {
-        if (hasCamera === false) {
-          disableCam();
-        }
-      })
-      .catch((e) => {
-        QrScannerError(e);
-        console.error(e);
-      });
-  } else disableCam();
-
-  camList.addEventListener("change", (event) => {
-    cameraScanner.setCamera((event.target as any).value);
-  });
-
-  startCamera.addEventListener("click", () => {
+  camList.onchange = () => scanner.setCamera(camList.value).catch(QrScannerError);
+  start.onclick = async () => {
+    if (!allowCamera || closed) return;
+    start.disabled = true;
     try {
-      cameraScanner = new QrScanner(
-        document.getElementById("qr-video"),
-        (result: any) => handleQrCode(result)
-      );
-      cameraScanner.start().catch((e: any) => {
-        QrScannerError(e);
-        console.error(e);
-      });
-    } catch (e: any) {
-      QrScannerError(e);
-      console.error(e);
-    }
-  });
-
-  stopCamera.addEventListener("click", () => {
-    if (cameraScanner) cameraScanner.stop();
-  });
-
-  fileInput.addEventListener("change", (event) => {
-    const file = (event.target as HTMLInputElement).files![0];
-    if (file) {
-      QrScanner.scanImage(file, { returnDetailedScanResult: true }).then(
-        (result: any) => handleQrCode(result)
-      );
-    }
-  });
+      await scanner.start();
+      if (closed) { scanner.stop(); return; }
+      const cameras = await QrScanner.listCameras(false);
+      if (cameras.length) camList.replaceChildren(...cameras.map((c: {label: string; id: string}) => new Option(c.label, c.id)));
+    } catch (e) { if (!closed) QrScannerError(String(e)); }
+    finally { start.disabled = false; }
+  };
+  stop.onclick = () => scanner.stop();
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try { const result = await QrScanner.scanImage(file, { returnDetailedScanResult: true }); if (!closed) { scanner.stop(); handleQrCode(result); } }
+    catch (e) { if (!closed) QrScannerError(String(e)); }
+  };
+  return () => { closed = true; scanner.destroy(); };
 }
 
 export enum QrScanDataType {
@@ -416,8 +330,6 @@ function handleQrCode(result: { bytes: any; noQrCode: any }) {
   if (result.noQrCode) {
     return;
   }
-
-  cameraScanner.stop();
 
   const qrData = new Uint8Array(result.bytes);
   console.log(Buffer.from(qrData).toString("hex"));

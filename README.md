@@ -6,11 +6,11 @@
 
 <p align="center">
   <strong>A polished Linux desktop home for creating Mii characters.</strong><br>
-  A Rust + GTK 3 host, the familiar Mii Creator editor, packaged as a single AppImage.
+  A native Rust + GTK/WebKitGTK host around the Mii Creator editor, packaged as one AppImage.
 </p>
 
 <p align="center">
-  <a href="https://github.com/tclime-sketch/miicraft/releases/latest"><img src="https://img.shields.io/github/v/release/tclime-sketch/miicraft?style=flat-square&label=release&color=914329" alt="Latest release"></a>
+  <a href="https://github.com/tclime-sketch/miicraft/releases/tag/v0.2.0"><img src="https://img.shields.io/github/v/release/tclime-sketch/miicraft?display_name=tag&style=flat-square&label=release&color=914329" alt="Release"></a>
   <img src="https://img.shields.io/badge/platform-Linux%20x86__64-914329?style=flat-square&logo=linux&logoColor=white" alt="Platform: Linux x86_64">
   <img src="https://img.shields.io/badge/package-AppImage-914329?style=flat-square" alt="Package: AppImage">
   <img src="https://img.shields.io/badge/host-Rust%20%2B%20GTK%203-914329?style=flat-square&logo=rust&logoColor=white" alt="Host: Rust + GTK 3">
@@ -18,27 +18,50 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/library.png" alt="MiiCraft library in the White theme, showing eight saved Miis" width="900">
+  <a href="https://github.com/tclime-sketch/miicraft/releases/download/v0.2.0/MiiCraft-0.2.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Download-Linux%20AppImage-914329?style=for-the-badge&logo=linux&logoColor=white" alt="Download MiiCraft for Linux"></a>
 </p>
 
-MiiCraft is an unofficial Linux desktop fork of [Mii Creator](https://github.com/datkat21/mii-creator). It keeps the editor, library, 2D/3D previews, render tools, and import/export formats, then wraps them in a lightweight native shell with a refreshed interface. No browser tab, no Node.js runtime, and no local web server are needed.
+<p align="center">
+  <img src="docs/screenshots/library.png" alt="MiiCraft library in the White theme, showing saved Miis" width="900">
+</p>
+
+MiiCraft is an unofficial Linux desktop fork of [Mii Creator](https://github.com/datkat21/mii-creator). It keeps the editor, library, 2D/3D previews, render tools and import/export formats, then wraps them in a lightweight native shell with desktop integration. No browser tab, no Node.js runtime, and no local web server.
+
+## What's new in 0.2.0
+
+- **Open files from your desktop** — double-click `.miic` / `.ffsd` files, or drag and drop them onto the window.
+- **File-manager thumbnails** — a local `.miic` thumbnailer for freedesktop file managers (no uploads).
+- **CLI exports** — export a character to `.miic`, a full-body PNG, or a 3D `.glb` head from the command line.
+- **Library backup/restore** — save the whole library (characters, tags, favorites, originals, drafts) as one ZIP and restore it safely.
+- **Open data folder** — jump straight to the profile directory from Settings.
+- **Undo/redo with named steps** — every edit is recorded with a human label.
+- **Locked randomize** — reroll only the feature groups you leave unlocked.
+- **Compare with original** — view the current Mii beside its original when editing a look-alike or variant.
+- **Revert to original** — restore an imported Mii's original appearance.
+- **Favorites, tags, sorting** — star characters, add searchable tags, and sort by name/date/favorites.
+- **Make a variant** — duplicate a Mii and keep editing without losing the source.
+- **Batch export** — export selected Miis as a ZIP of PNGs, `.miic` files, or `.glb` models.
+- **Draft recovery** — unfinished edits are auto-saved as drafts and can be resumed.
+- **Webcam QR scanning** — scan a QR code with the camera after an explicit native permission prompt (image upload still works).
+- **Headless smoke test** — `desktop/smoke.sh` verifies a known `.miic` round trip through the real custom scheme under Xvfb.
+- **In-app “What’s new”** — a one-time note after updating.
+- **Architecture notes** — [docs/architecture.md](docs/architecture.md) documents the host/editor boundary and IPC contract.
 
 ## Highlights
 
 | Create and customize | Collect and share |
 | :--- | :--- |
-| **Full Mii Maker-style editor** — face, hair, headwear, eyebrows, eyes, nose, mouth, facial hair, glasses, build, favorite color, and character options. | **Local Mii library** — saved characters appear as cover cards, with instant name search, a character count, and a friendly empty state. |
-| **2D and 3D previews** — switch between render modes in the editor, with shader and body options carried over from Mii Creator. | **Flexible imports** — start from scratch or bring in a character from a QR code, `.ffsd`/`.miic` file, NNID/PNID lookup, look-alike, or random NNID. |
-| **Creator extras** — headwear, expressions, poses, custom renders, and 3D head model export. | **Rich exports** — save `.miic`, `.ffsd`, Switch `.charinfo`, QR code PNGs, raw hex/base64 data, rendered images, and `.glb` head models. |
+| **Full Mii Maker-style editor** — face, hair, headwear, eyebrows, eyes, nose, mouth, facial hair, glasses, build, favorite color and character options. | **Local Mii library** — cover cards, instant name/tag search, character count, favorites, sorting and a friendly empty state. |
+| **2D and 3D previews** — switch render modes in the editor; falls back to 2D if 3D can't start. | **Flexible imports** — from scratch, QR code (camera or image), `.ffsd`/`.miic`, NNID/PNID, look-alike, or random NNID. |
+| **Edit safely** — named undo/redo, locked rerolls, compare/revert, variants and draft recovery. | **Rich exports** — `.miic`, `.ffsd`, Switch `.charinfo`, QR PNGs, raw hex/base64, rendered images, `.glb` heads, and batch ZIP export. |
 
 ### Desktop polish
 
-- **Themes for every desktop** — choose **System**, **White**, **Dark**, or **Wii U**. System follows your desktop preference; White keeps a warm cream light theme even when your desktop is dark.
-- **Calmer Settings** — options are grouped into collapsible sections: Appearance, Sound, Editor and rendering, QR scanner, and Save data.
-- **Keyboard and screen-reader friendly** — dialogs trap focus, close on <kbd>Esc</kbd>, and return focus to where you left off. Editor tabs are labelled, and name fields explain validation errors.
-- **Focused on the app** — website wording, update notices, Contact, and Credits panels are gone. What remains is the workspace, the library, and your Miis.
-- **New engraved bloodhound identity** — a custom icon adapted from an 1852 engraving, installed at multiple sizes alongside a proper `.desktop` entry.
-- **Native desktop behaviour** — exports use a GTK save dialog, external links open in your default browser, and your profile persists between launches.
+- **Themes** — System, White, Dark, or Wii U. System follows your desktop preference.
+- **Native behaviour** — GTK save dialog, external links in your browser, persistent local profile.
+- **Desktop integration** — launcher icon, MIME types for `.miic`/`.ffsd`, and local thumbnail generation.
+- **Accessible dialogs** — focus trap, <kbd>Esc</kbd> to close, focus restoration, labelled tabs and validation hints.
+- **New identity** — an engraved bloodhound icon adapted from an 1852 illustration.
 
 ## Screenshots
 
@@ -53,68 +76,66 @@ MiiCraft is an unofficial Linux desktop fork of [Mii Creator](https://github.com
 
 ## Install
 
-<p align="center">
-  <a href="https://github.com/tclime-sketch/miicraft/releases/latest"><img src="https://img.shields.io/badge/Download%20for%20Linux-AppImage-914329?style=for-the-badge&logo=linux&logoColor=white" alt="Download MiiCraft for Linux"></a>
-</p>
-
-1. Download **`MiiCraft-x86_64.AppImage`** (and optionally **`MiiCraft-x86_64.AppImage.sha256`**) from the [latest release](https://github.com/tclime-sketch/miicraft/releases/latest).
+1. Download **`MiiCraft-0.2.0-x86_64.AppImage`** from the [v0.2.0 release](https://github.com/tclime-sketch/miicraft/releases/tag/v0.2.0).
 2. Make it executable and run it:
 
    ```bash
-   chmod +x MiiCraft-x86_64.AppImage
-   ./MiiCraft-x86_64.AppImage
+   chmod +x MiiCraft-0.2.0-x86_64.AppImage
+   ./MiiCraft-0.2.0-x86_64.AppImage
    ```
 
-3. Optional — verify the download first:
+3. Optional — verify and integrate with the desktop:
 
    ```bash
-   sha256sum -c MiiCraft-x86_64.AppImage.sha256
+   sha256sum -c MiiCraft-0.2.0-x86_64.AppImage.sha256
+   ./MiiCraft-0.2.0-x86_64.AppImage --install-desktop
    ```
 
-Check the build with `./MiiCraft-x86_64.AppImage --version`.
+`--install-desktop` registers the AppImage for the current user (file associations, icon and `.miic` thumbnailer). Move the AppImage to its permanent location first.
 
 ### Requirements
 
 - **Linux x86_64** desktop on Wayland or X11.
-- **GTK 3** and **WebKitGTK 4.1** from your distribution:
+- **GTK 3** and **WebKitGTK 4.1**:
   - Debian / Ubuntu: `sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0`
   - Fedora: `sudo dnf install gtk3 webkit2gtk4.1`
   - Arch: `sudo pacman -S gtk3 webkit2gtk-4.1`
-- **Internet access** for Mii previews, custom renders, and network lookups such as NNID/PNID or random NNID. These use the third-party FFL renderer at `https://mii-unsecure.ariankordi.net`. Saved Miis and settings stay local.
-- **FUSE** for AppImage mounting. If FUSE is unavailable, run `./MiiCraft-x86_64.AppImage --appimage-extract-and-run`.
-
-The AppImage bundles a `.desktop` file and hicolor icons, so tools such as AppImageLauncher or `appimaged` can add MiiCraft to your application menu. You can also copy it to `~/.local/bin`.
+- **Internet access** for previews/renders and NNID/PNID/random lookups. These use the third-party renderer at `https://mii-unsecure.ariankordi.net`. Saved Miis and settings stay local.
+- **FUSE** for normal AppImage mounting. If FUSE is unavailable: `./MiiCraft-0.2.0-x86_64.AppImage --appimage-extract-and-run`.
 
 ## Use
 
-- **Create** — choose **Create Mii** in the sidebar and pick **From Scratch**, **QR Code**, **FFSD/MiiCreator data**, **Enter NNID/PNID**, **Choose a look-alike**, or **Random NNID**.
-- **Edit** — select a saved Mii and choose **Edit**. Use the icon tabs to move between sections, toggle **2D** or **3D** in the preview, and save from the **Save** tab.
-- **Search** — type a name in the library search box to filter your cards. Miis are matched case-insensitively.
-- **Export and render** — select a Mii and choose **Export/Download Data** or **Render** to save data files, QR codes, images, or a 3D head model.
-- **Settings** — open **Settings** in the sidebar to change appearance, sound, editor/rendering defaults, QR scanner behaviour, or to manage saved data.
-- **Profile location** — saved Miis and settings live in `$XDG_DATA_HOME/miicraft` (normally `~/.local/share/miicraft`).
+- **Create / import** — Create from scratch, QR code, `.ffsd`/`.miic` data, NNID/PNID, look-alike, or random NNID. You can also drop files onto the window.
+- **Edit** — select a Mii, then use the tabbed editor. The **Edit tools** panel provides undo/redo, locked rerolls, comparison and revert.
+- **Organize** — favorite, tag, sort, search, make variants, resume drafts.
+- **Export** — export/download data, render images/3D head, or batch-export a ZIP.
+- **Settings** — appearance, sound, rendering defaults, QR scanner, library backup/restore, and Open data folder.
+- **Profile location** — `$XDG_DATA_HOME/miicraft` (normally `~/.local/share/miicraft`).
+
+### CLI
+
+```bash
+./MiiCraft-0.2.0-x86_64.AppImage character.miic
+./MiiCraft-0.2.0-x86_64.AppImage --export character.miic --glb head.glb
+./MiiCraft-0.2.0-x86_64.AppImage --export character.miic --render png portrait.png
+./MiiCraft-0.2.0-x86_64.AppImage --export input.ffsd --miic character.miic
+```
+
+Omit the PNG output path to write beside the input. On a headless machine, install `xvfb-run`, `Xvfb` and `xauth`. PNG/GLB export needs the renderer service; data export, thumbnails and the [smoke test](desktop/smoke.sh) work offline.
 
 ## How it works
 
+See [docs/architecture.md](docs/architecture.md) for the host/editor boundary and IPC contract.
+
 | Piece | Role |
 | :--- | :--- |
-| `desktop/main.rs` | Rust + GTK 3 host. Creates the window, serves bundled editor files through a custom `miicraft://localhost/` scheme, stores the profile under the XDG data directory, opens external links in the system browser, and handles exports with a native save dialog. |
-| `desktop/build-editor.ts` | Bundles the TypeScript editor with Bun and compiles the SCSS into `public/dist/`. |
-| `src/` | The Mii Creator editor, library, 3D/2D rendering, import/export code, audio, models, and UI, adapted from the upstream editor. |
-| `desktop/package.sh` | Builds the editor and Rust binary, generates the icon set, writes the AppImage, and places it in `release/`. |
-| Renderer | Previews and renders use [mii-unsecure.ariankordi.net](https://mii-unsecure.ariankordi.net), a compatible FFL renderer. The original renderer host was unreachable when this fork was prepared. |
+| `desktop/main.rs` | Rust + GTK 3 host. Serves bundled editor files over `miicraft://localhost/`, handles native save/open-data-folder actions, enforces camera permission, and runs export jobs. |
+| `desktop/build-editor.ts` | Bundles the TypeScript editor and export entry with Bun/Sass. |
+| `src/` | Mii Creator editor/library code plus desktop additions (drafts, backup, batch export, edit tools, file import). |
+| `desktop/package.sh` | Builds the editor and Rust binary, assembles icons/MIME/thumbnailer metadata, and writes the AppImage. |
+| Renderer | Previews/renders use [mii-unsecure.ariankordi.net](https://mii-unsecure.ariankordi.net), a compatible FFL renderer. |
 
 ## Build from source
-
-You will need:
-
-- Rust (stable) and Cargo
-- [Bun](https://bun.sh/)
-- GTK 3, WebKitGTK 4.1, and `pkg-config`
-- `rsvg-convert` from librsvg
-- [`appimagetool`](https://github.com/AppImage/appimagetool/releases), or set `APPIMAGETOOL` to its path
-
-Development packages by distribution:
 
 ```bash
 # Debian / Ubuntu
@@ -127,34 +148,23 @@ sudo dnf install gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel librsvg2-
 sudo pacman -S base-devel pkgconf gtk3 webkit2gtk-4.1 librsvg
 ```
 
-Then clone and package:
-
 ```bash
 git clone https://github.com/tclime-sketch/miicraft.git
 cd miicraft
 APPIMAGETOOL=/path/to/appimagetool ./desktop/package.sh
 ```
 
-The script runs `bun install --frozen-lockfile`, bundles the editor, runs `cargo build --locked --release`, assembles the AppDir, and writes `release/MiiCraft-$(uname -m).AppImage`. Omit the `APPIMAGETOOL=` prefix if `appimagetool` is already on your `PATH`.
-
-## Changes from upstream
-
-- **Native host and packaging** — added the Rust GTK/WebKitGTK host, the `miicraft://` asset protocol, AppImage build script, launcher entry, and multi-size icons.
-- **MiiCraft identity** — new engraved bloodhound icon and app branding throughout the window, launcher, and metadata.
-- **Library redesign** — cover cards, character count, name search, no-results message, and a welcoming empty state; removed the Credits panel.
-- **Appearance and settings** — System, White, Dark, and Wii U themes; collapsible Settings sections; removed update notices and Contact.
-- **Accessibility** — modal focus trap, Escape to close, focus restoration, labelled editor tabs, and field validation hints.
-- **Cleaner runtime** — switched to a working renderer endpoint, removed website-only metadata and dead credits/contact code, and replaced browser download flows with native save dialogs.
+The script runs `bun install --frozen-lockfile`, bundles the editor, runs `cargo build --locked --release`, and writes `release/MiiCraft-$(uname -m).AppImage`.
 
 ## Attribution and licensing
 
 MiiCraft is an unofficial community fork. It is **not affiliated with, endorsed by, or supported by Nintendo, datkat21, or the Mii Creator project**.
 
-- **Mii Creator** — the editor, library, Mii model and rendering code, sounds, fonts, and other original assets come from [datkat21/mii-creator](https://github.com/datkat21/mii-creator) by datkat21 (Austin☆²¹) and its contributors, based on the public source at commit `9e009a6`. All credit for that work belongs to its authors.
-- **Renderer** — Mii previews, renders, and NNID/PNID lookups use the third-party FFL renderer at [mii-unsecure.ariankordi.net](https://mii-unsecure.ariankordi.net), by ariankordi and contributors.
-- **Icon** — the MiiCraft bloodhound adapts *Head of Bloodhound*, the title-page engraving from William Youatt's [*The Dog* (1852)](https://www.gutenberg.org/files/9478/9478-h/9478-h.htm), via Project Gutenberg. The icon's layout and colour treatment are new.
-- **Trademarks** — Mii, Nintendo, Wii U, Nintendo 3DS, and Nintendo Switch are trademarks of Nintendo. All other names and marks belong to their respective owners.
+- **Mii Creator** — the editor, library, Mii model/rendering code, sounds, fonts and original assets come from [datkat21/mii-creator](https://github.com/datkat21/mii-creator) by datkat21 (Austin☆²¹) and contributors (upstream commit `9e009a6`). All credit for that work belongs to its authors.
+- **Renderer** — previews/renders/NNID lookups use [mii-unsecure.ariankordi.net](https://mii-unsecure.ariankordi.net) by ariankordi and contributors.
+- **Icon** — the bloodhound adapts *Head of Bloodhound* from William Youatt's [*The Dog* (1852)](https://www.gutenberg.org/files/9478/9478-h/9478-h.htm) via Project Gutenberg.
+- **Trademarks** — Mii, Nintendo, Wii U, Nintendo 3DS, and Nintendo Switch are trademarks of Nintendo.
 
-**License status:** The upstream repository does not include a license file, and its README states that Mii Creator is no longer open source for now and asks users to respect the developer's wishes. No license is granted for the upstream code or assets, and no license is claimed for this fork as a whole. The Rust host, packaging, and UI changes in MiiCraft are provided as-is, without warranty. If you plan to redistribute or build on this project, review the upstream project's terms and respect the original author's wishes.
+**License status:** upstream does not include a license file and states Mii Creator is not open source for now. No license is granted for the upstream code/assets, and no license is claimed for this fork as a whole. The Rust host, packaging, and UI changes in MiiCraft are provided as-is, without warranty. Review upstream terms before redistributing.
 
 <p align="center"><sub>Built for Linux with Rust, GTK 3, and WebKitGTK. MiiCraft is not affiliated with Nintendo.</sub></p>

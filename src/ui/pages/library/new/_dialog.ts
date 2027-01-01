@@ -1,9 +1,6 @@
 import Html from "@datkat21/html";
 import Modal from "../../../components/Modal";
-import { _shutdown, Library, newMiiId } from "../../Library";
-import Mii from "../../../../external/mii-js/mii";
-import localforage from "localforage";
-import { Buffer } from "../../../../../node_modules/buffer";
+import { importFiles } from "../tools";
 import { newFromScratch } from "./fromScratch";
 import { newFromQRCode } from "./qrCode";
 import { newFromNNID, newFromPNID } from "./nnidPnid";
@@ -31,61 +28,12 @@ export const miiCreateDialog = () => {
     {
       text: "FFSD/MiiCreator data",
       callback: () => {
-        let id: string;
-        let modal = Modal.modal(
-          "Import FFSD/MiiCreator data",
-          "",
-          "body",
-          {
-            text: "Cancel",
-            callback: () => {
-              miiCreateDialog();
-            },
-          },
-          {
-            text: "Confirm",
-            callback() {
-              Library(id);
-            },
-          }
-        );
-        modal
-          .qsa(".modal-body .flex-group,.modal-body span")!
-          .forEach((q) => q!.style({ display: "none" }));
-        modal.qs(".modal-body")!.appendMany(
-          new Html("span").text("Select a FFSD or .miic file to import"),
-          new Html("input")
-            .attr({ type: "file", accept: ".ffsd,.cfsd,.miic" })
-            .style({ margin: "auto" })
-            .on("change", (e) => {
-              const target = e.target as HTMLInputElement;
-              console.log("Files", target.files);
-
-              const f = new FileReader();
-
-              f.readAsArrayBuffer(target.files![0]);
-              f.onload = async () => {
-                try {
-                  // prevent error when importing converted Wii-era data
-                  const miiData = Buffer.from(f.result as ArrayBuffer);
-
-                  const mii = new Mii(miiData);
-
-                  const miiDataToSave = mii.encode().toString("base64");
-
-                  id = await newMiiId();
-
-                  await localforage.setItem(id, miiDataToSave);
-
-                  _shutdown()();
-                  modal.qs(".modal-body button")!.elm.click();
-                } catch (e) {
-                  Modal.alert("Error", `Invalid Mii data: ${e}`);
-                  target.value = "";
-                }
-              };
-            })
-        );
+        const input = document.createElement("input");
+        input.type = "file";
+        input.multiple = true;
+        input.accept = ".ffsd,.cfsd,.miic";
+        input.onchange = () => importFiles(Array.from(input.files ?? []));
+        input.click();
       },
     },
     {

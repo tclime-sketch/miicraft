@@ -1,8 +1,6 @@
-import localforage from "localforage";
-import { MiiEditor } from "../../../../class/MiiEditor";
+import { editCharacter } from "../tools";
 import { Config } from "../../../../config";
 import Loader from "../../../components/Loader";
-import { _shutdown, Library, newMiiId } from "../../Library";
 
 export const newFromRandonNNID = async () => {
   Loader.show();
@@ -11,13 +9,5 @@ export const newFromRandonNNID = async () => {
   );
   Loader.hide();
 
-  _shutdown()();
-  new MiiEditor(
-    0,
-    async (m, shouldSave) => {
-      if (shouldSave === true) await localforage.setItem(await newMiiId(), m);
-      Library();
-    },
-    random.data
-  );
+  await editCharacter(random.data, undefined, random.data);
 };

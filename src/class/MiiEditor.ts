@@ -33,6 +33,7 @@ import { OptionsTab } from "../ui/tabs/Options";
 import { ExtHatTab } from "../ui/tabs/ExtHat";
 import { Mii2DRenderer } from "./2DRenderer";
 import { getSetting } from "../util/SettingsHelper";
+import { EditTools, type EditContext } from "./editTools";
 
 export enum MiiGender {
   Male,
@@ -66,6 +67,7 @@ let activeMii: Mii;
 export const getMii = () => activeMii;
 
 export class MiiEditor {
+  private tools: EditTools;
   mii: Mii;
   icons!: IconSet;
 
@@ -91,7 +93,8 @@ export class MiiEditor {
       mii: string,
       shutdownProperly?: boolean
     ) => any | Promise<any>,
-    init?: string
+    init?: string,
+    context: EditContext = {}
   ) {
     window.editor = this;
 
@@ -114,16 +117,6 @@ export class MiiEditor {
       this.onShutdown = onShutdown;
     }
 
-    getSetting("editMode").then((s) => {
-      if (s === "2d") {
-        this.renderingMode = RenderMode.Canvas2DRenderer;
-      } else if (s === "3d") {
-        if (Config.renderer.allow3DMode === true)
-          this.renderingMode = RenderMode.Canvas3DScene;
-        else this.renderingMode = RenderMode.Canvas2DRenderer;
-      }
-    });
-
     this.mii = new Mii(Buffer.from(initString, "base64") as unknown as Buffer);
     activeMii = this.mii;
 
@@ -132,6 +125,14 @@ export class MiiEditor {
     // Enable allow copying so QR can be made.
     if (this.mii.allowCopying === false) this.mii.allowCopying = true;
 
+    this.tools = new EditTools(this.mii, context, mii => {
+      this.mii = activeMii = mii;
+      this.errors.clear();
+      this.dirty = true;
+      this.ui.tabList.qs(".tab.active")?.elm.click();
+      this.#updateCssVars();
+      this.render();
+    });
     this.#setupUi();
   }
 
@@ -152,6 +153,8 @@ export class MiiEditor {
   }
 
   async #setupUi() {
+    this.renderingMode = await getSetting("editMode") === "3d" && Config.renderer.allow3DMode
+      ? RenderMode.Canvas3DScene : RenderMode.Canvas2DRenderer;
     this.icons = await fetch("./dist/icons.json?t=" + Date.now()).then((j) =>
       j.json()
     );
@@ -160,6 +163,7 @@ export class MiiEditor {
     this.#updateCssVars();
     await this.#setupMii();
     this.#setupTabs();
+    this.tools.mount(this.ui.mii.elm);
     await this.render();
     this.ready = true;
   }
@@ -186,8 +190,15 @@ export class MiiEditor {
         nextRenderMode = RenderMode.Canvas3DScene;
         break;
       case RenderMode.Canvas3DScene:
-        this.#setup3D();
-        nextRenderMode = RenderMode.Canvas2DRenderer;
+        try {
+          await this.#setup3D();
+          nextRenderMode = RenderMode.Canvas2DRenderer;
+        } catch (error) {
+          console.warn("Using 2D preview because the 3D scene could not start", error);
+          this.renderingMode = RenderMode.Canvas2DRenderer;
+          this.#setup2D();
+          nextRenderMode = RenderMode.Canvas3DScene;
+        }
         break;
     }
     const renderModeToggle = AddButtonSounds(
@@ -282,6 +293,7 @@ export class MiiEditor {
             if (this.mii.normalMii === false) this.mii.disableSharing = true;
             else this.mii.disableSharing = false;
             activeMii = mii;
+            this.tools.record(mii, this.ui.tabList.qs(".tab.active")?.elm.title || "Edit");
             // use of forceRender forces reload of the head in 3D mode
             this.render(forceRender, renderPart);
             if (this.ui.scene) this.ui.scene.sparkle();
@@ -526,17 +538,18 @@ export class MiiEditor {
     }
 
     this.ui.base.classOn("closing");
-    setTimeout(() => {
+    setTimeout(async () => {
       if (this.ui.mii.qs("canvas.scene")) {
         this.ui.scene.shutdown();
       }
       this.ui.base.cleanup();
       if (this.onShutdown) {
-        this.onShutdown(
+        await this.onShutdown(
           Buffer.from(this.mii.encode()).toString("base64"),
           shouldSave
         );
       }
+      await this.tools.finish();
 
       document.dispatchEvent(new CustomEvent("editor-shutdown"));
     }, 500);
